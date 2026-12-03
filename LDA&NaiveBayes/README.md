@@ -5,9 +5,9 @@ The goal of this notebook is to analyze optimal Bayesian decision boundaries for
 
 ## Approach
 1. **Bayes Decision Boundary (Binary Classification):**
-   Given two classes $y \in \{0, 1\}$ with class-conditional Gaussian distributions $p(\mathbf{x} \mid y = k) = \mathcal{N}(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)$ and prior probabilities $\pi_k = P(Y = k)$, the posterior probability follows from Bayes' theorem:
+   Given two classes $y \in \{0, 1\}$ with class-conditional Gaussian distributions $p(\mathbf{x} \mid y = k) = \mathcal{N}(\boldsymbol{\mu_k}, \boldsymbol{\Sigma_k})$ and prior probabilities $\pi_k = P(Y = k)$, the posterior probability follows from Bayes' theorem:
    $$P(Y = k \mid \mathbf{x}) = \frac{\pi_k \, p(\mathbf{x} \mid y = k)}{\sum_{j \in \{0, 1\}} \pi_j \, p(\mathbf{x} \mid y = j)}$$
-   A sample $\mathbf{x} \in \mathbb{R}^2$ is assigned to the class with the higher posterior probability (equivalently, the larger log-posterior $\log \pi_k + \log p(\mathbf{x} \mid y = k)$).
+   A sample $\mathbf{x} \in \mathbb{R}^2$ is assigned to the class with the higher posterior probability (equivalently, the larger log-posterior $\log \pi_k + \log p(\mathbf{x} \mid y = k) $).
 
 2. **Custom Linear Discriminant Analysis (`myLDA`):**
    Under the shared-covariance assumption $\boldsymbol{\Sigma}_0 = \boldsymbol{\Sigma}_1 = \boldsymbol{\Sigma}$, the class-specific discriminant function is linear in $\mathbf{x}$:
