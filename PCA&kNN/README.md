@@ -115,24 +115,25 @@ This experiment provides a baseline for comparison with PCA-based dimensionality
 
 ### 3.6. Classification Performance Comparison
 
-To evaluate the effect of dimensionality reduction on classification performance, I compared kNN using the original MNIST features with kNN using PCA-transformed features.
+To evaluate the effect of PCA on classification performance, I compared kNN using the original MNIST features with kNN using PCA-transformed features.
 
-The hyperparameters were selected using a validation set, while the test set was reserved for the final evaluation.
+The hyperparameters were selected using a validation set, while the test set was used for the final evaluation.
 
 Two comparisons were performed:
 
-1. **Same number of neighbors:** Raw kNN and PCA+kNN were evaluated using the same value of `k`. This makes it possible to examine the effect of PCA while keeping the number of neighbors fixed.
-2. **Optimized models:** The best `k` was selected separately for Raw kNN, while both the number of principal components and `k` were selected for PCA+kNN.
-
-The final test results are shown below:
+1. **Same number of neighbors:** Raw kNN and PCA + kNN were evaluated using `k = 7`. Raw kNN achieved an accuracy of **0.932**, while PCA + kNN achieved **0.939**.
+2. **Optimized Raw kNN:** The best number of neighbors for Raw kNN was `k = 4`, resulting in a test accuracy of **0.932**.
 
 | Model | Number of features | k | Test accuracy |
 |---|---:|---:|---:|
-| Raw kNN (same k as PCA) | 784 | [K] | [ACCURACY] |
-| PCA + kNN | [N_COMPONENTS] | [K] | [ACCURACY] |
-| Raw kNN (best k) | 784 | [RAW_BEST_K] | [ACCURACY] |
+| Raw kNN (same k as PCA) | 784 | 7 | 0.932 |
+| PCA + kNN | 54 | 7 | 0.939 |
+| Raw kNN (best k) | 784 | 4 | 0.932 |
 
-This comparison helps evaluate whether PCA can reduce the dimensionality of the data while maintaining or improving classification accuracy.
+PCA reduced the feature dimensionality from 784 to 54 features, corresponding to approximately **93.1% fewer features**.
+
+The results show that PCA slightly improved classification accuracy while significantly reducing the dimensionality of the data. Although the accuracy improvement was modest (0.7 percentage points), the reduction in the number of features is substantial.
+
 
 ## 4. Implementation Details
 
