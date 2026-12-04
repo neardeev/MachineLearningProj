@@ -1,22 +1,159 @@
-## Task 1: Principal Component Analysis (PCA) & k-Nearest Neighbors (kNN)
+# Task 1: Principal Component Analysis (PCA) and k-Nearest Neighbors (kNN)
 
-### 1. Problem
-Implement Principal Component Analysis (`my_PCA`) and a k-Nearest Neighbors classifier (`my_kNN`) from scratch using NumPy to recognize handwritten digits ($28 \times 28$ pixel images) from the **MNIST** dataset. Evaluate how dimensionality reduction impacts classification accuracy and feature separability.
+## 1. Problem
 
-### 2. Approach
-* **PCA (`my_PCA`):** Used to project high-dimensional image data ($D = 784$) onto an orthogonal subspace of maximum variance, reducing noise and computational cost:
-  1. Center the data: $X_{\text{centered}} = X - \mu$, where $\mu = \frac{1}{N}\sum_{i=1}^{N} x_i$
-  2. Compute the covariance matrix: $C = X_{\text{centered}}^T X_{\text{centered}}$
-  3. Perform eigendecomposition $C F = F \Lambda$ and sort eigenvectors $F$ by descending eigenvalues $\lambda_i$.
-  4. Project data onto the top $k$ eigenvectors: $Y = X_{\text{centered}} F_k$
-* **kNN (`my_kNN`):** A non-parametric metric classifier that assigns each test sample to the majority class among its $k$ closest training neighbors using Euclidean distance: $d(x, x_i) = \|x - x_i\|_2$.
+Implement Principal Component Analysis (PCA) and a k-Nearest Neighbors (kNN) classifier from scratch and apply them to the MNIST handwritten digit dataset.
 
-### 3. Results
-* **Variance Retention:** The first **15** principal components capture **~60%** of the total dataset variance (visualized via eigenvalue distribution and cumulative explained variance plots).
-* **2D Separability:** Projecting MNIST onto the top 2 principal components reveals substantial class overlap, confirming that digit classes are not linearly separable in 2D.
-* **Classification Accuracy:** Grid search across `n_components` $\in [1, 64]$ and `n_neighbors` $\in [1, 30]$ demonstrates that PCA dimensionality reduction preserves or improves kNN accuracy while significantly accelerating distance computations. *(Note: Run the final cell in the notebook to output exact accuracy metrics on your local split).*
+The main objectives are to:
 
-### 4. How to Run
-1. Install dependencies:
-   ```bash
-   pip install numpy matplotlib scikit-learn
+- Implement PCA using eigenvalue decomposition of the covariance matrix.
+- Analyze the distribution of eigenvalues and cumulative explained variance.
+- Reduce the dimensionality of MNIST images while preserving important information.
+- Visualize digit classes in a lower-dimensional PCA space.
+- Implement a kNN classifier using Euclidean distance and majority voting.
+- Compare classification performance on raw pixel features and PCA-transformed features.
+- Investigate the influence of the number of principal components and the number of neighbors on classification accuracy.
+
+## 2. Approach
+
+### 2.1. Dataset Preparation
+
+Used the MNIST dataset containing handwritten digit images.
+
+Each image has dimensions of 28 × 28 pixels and is flattened into a 784-dimensional feature vector.
+
+The training dataset was used for the experiments. A subset of 5,000 samples was selected and split into training and testing sets using an 80/20 ratio.
+
+### 2.2. Principal Component Analysis (PCA)
+
+Implemented a custom PCA class (`my_PCA`) using NumPy.
+
+The algorithm consists of the following steps:
+
+1. **Centering the data:** Subtract the mean of each feature from the corresponding observations.
+
+$X_{\text{centered}} = X - \mu$
+
+2. **Computing the covariance matrix:**
+
+$C = X_{\text{centered}}^T X_{\text{centered}}$
+
+3. **Eigenvalue decomposition:** Compute eigenvalues and eigenvectors of the covariance matrix.
+
+
+$C v_i = \lambda_i v_i$
+
+
+4. **Sorting principal components:** Sort eigenvalues and their corresponding eigenvectors in descending order.
+
+5. **Dimensionality reduction:** Project the centered data onto the selected principal components.
+
+$Y = X_{\text{centered}} V$
+
+
+The implementation retains up to 64 principal components for subsequent analysis and classification experiments.
+
+### 2.3. Explained Variance Analysis
+
+Analyzed the distribution of eigenvalues and calculated the cumulative explained variance ratio:
+
+
+$R_k = \frac{\sum_{i=1}^{k}\lambda_i}
+{\sum_{i=1}^{d}\lambda_i}$
+
+This measures how much of the total data variance is preserved when using the first \(k\) principal components.
+
+### 2.4. k-Nearest Neighbors (kNN)
+
+Implemented a custom kNN classifier (`my_kNN`) using NumPy.
+
+The classification procedure is:
+
+1. Compute Euclidean distances between a test sample and all training samples.
+
+
+$d(x,x_i)=\sqrt{\sum_{j=1}^{d}(x_j-x_{ij})^2}$
+
+
+2. Select the $k$ nearest neighbors.
+3. Determine the most frequent class among the selected neighbors using majority voting.
+4. Assign the most frequent class as the prediction.
+
+The implementation uses the `Counter` class to perform majority voting.
+
+## 3. Experiments and Results
+
+### 3.1. MNIST Data Visualization
+
+Visualized sample handwritten digit images to inspect the dataset and its class labels.
+
+### 3.2. Eigenvalue Distribution
+
+Plotted the distribution of PCA eigenvalues to examine how variance is distributed across principal components.
+
+The eigenvalues are sorted in descending order, allowing the most informative components to be identified.
+
+### 3.3. Cumulative Explained Variance
+
+Calculated and visualized the cumulative explained variance ratio.
+
+**Observation:** The first 15 principal components capture approximately 60% of the total variance. This demonstrates that a relatively small number of components can represent a substantial portion of the information in the original 784-dimensional dataset.
+
+### 3.4. Two-Dimensional PCA Visualization
+
+Projected MNIST samples onto the first two principal components and visualized the resulting points using a scatter plot, with colors representing digit classes.
+
+**Observation:** The digit classes exhibit significant overlap in the two-dimensional PCA space and are not linearly separable. The first two components are therefore insufficient for accurately distinguishing all digit classes.
+
+### 3.5. kNN on Original Features
+
+Evaluated the custom kNN classifier directly on the original 784-dimensional pixel representations.
+
+Used $k=5$ as the initial configuration and measured classification accuracy on the test subset.
+
+This experiment provides a baseline for comparison with PCA-based dimensionality reduction.
+
+### 3.6. Classification Performance Comparison
+
+To evaluate the effect of dimensionality reduction on classification performance, I compared kNN using the original MNIST features with kNN using PCA-transformed features.
+
+The hyperparameters were selected using a validation set, while the test set was reserved for the final evaluation.
+
+Two comparisons were performed:
+
+1. **Same number of neighbors:** Raw kNN and PCA+kNN were evaluated using the same value of `k`. This makes it possible to examine the effect of PCA while keeping the number of neighbors fixed.
+2. **Optimized models:** The best `k` was selected separately for Raw kNN, while both the number of principal components and `k` were selected for PCA+kNN.
+
+The final test results are shown below:
+
+| Model | Number of features | k | Test accuracy |
+|---|---:|---:|---:|
+| Raw kNN (same k as PCA) | 784 | [K] | [ACCURACY] |
+| PCA + kNN | [N_COMPONENTS] | [K] | [ACCURACY] |
+| Raw kNN (best k) | 784 | [RAW_BEST_K] | [ACCURACY] |
+
+This comparison helps evaluate whether PCA can reduce the dimensionality of the data while maintaining or improving classification accuracy.
+
+## 4. Implementation Details
+
+- **Dataset:** MNIST handwritten digits.
+- **Programming Language:** Python.
+- **Numerical Computing:** NumPy.
+- **Visualization:** Matplotlib.
+- **Data Splitting:** `scikit-learn` (`train_test_split`).
+- **Evaluation:** `scikit-learn` (`accuracy_score`).
+- **Classification:** Custom kNN implementation.
+- **Dimensionality Reduction:** Custom PCA implementation.
+
+Both PCA and kNN were implemented from scratch. External libraries were used for dataset loading, data splitting, evaluation, and visualization rather than for fitting the PCA or kNN models.
+
+## 5. My Contribution
+
+- Implemented PCA from scratch using covariance matrix computation and eigenvalue decomposition.
+- Implemented data centering, principal component sorting, and projection into a reduced feature space.
+- Analyzed eigenvalue distribution and cumulative explained variance.
+- Visualized MNIST samples and digit class distributions in the first two principal components.
+- Implemented a kNN classifier from scratch using Euclidean distance and majority voting.
+- Evaluated kNN on the original 784-dimensional pixel features.
+- Combined PCA and kNN to investigate the effect of dimensionality reduction on classification.
+- Performed a grid search over the number of principal components and the number of nearest neighbors to identify the best-performing configuration.
